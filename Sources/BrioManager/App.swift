@@ -9,40 +9,10 @@ struct BrioManagerApp: App {
 			ContentView()
 				.environmentObject(model)
 				.frame(minWidth: 860, minHeight: 560)
-				.onAppear { model.start(); selfTest() }
+				.onAppear { model.start() }
 		}
 		.windowResizability(.contentMinSize)
 		.defaultSize(width: 900, height: 780)
-	}
-}
-
-/// Debug aid: BRIO_AUTOCENTER_LOG=<file> runs one centering pass at zoom x2 shortly after launch, writes the outcome to the file,
-/// puts zoom/pan/tilt back and quits.
-@MainActor func selfTest() {
-	if let path = ProcessInfo.processInfo.environment["BRIO_FACE_PROBE"] {   // read-only: where the face and eyes are right now
-		Task {
-			try? await Task.sleep(nanoseconds: 6_000_000_000)
-			let m = await FaceFinder.measure(frames: 5)
-			try? "\(String(describing: m))\n".write(toFile: path, atomically: true, encoding: .utf8)
-			NSApp.terminate(nil)
-		}
-		return
-	}
-	guard let path = ProcessInfo.processInfo.environment["BRIO_AUTOCENTER_LOG"] else { return }
-	Task {
-		let model = BrioModel.shared
-		try? await Task.sleep(nanoseconds: 6_000_000_000)
-		let before = ["zoom_abs", "pan", "tilt"].map { ($0, model.value($0)) }
-		model.set("zoom_abs", 200, remember: false)
-		model.set("pan", 0, remember: false); model.set("tilt", 0, remember: false)
-		try? await Task.sleep(nanoseconds: 1_500_000_000)
-		let off = await FaceFinder.faceCenter()
-		await model.centerOnFace()
-		let after = await FaceFinder.faceCenter()
-		let report = "before centering: \(String(describing: off))\nresult: \(model.centeringMessage ?? "nil")\npan \(model.value("pan")) tilt \(model.value("tilt"))\nafter centering: \(String(describing: after))\n" + model.trace.joined(separator: "\n")
-		try? report.write(toFile: path, atomically: true, encoding: .utf8)
-		for (id, v) in before { model.set(id, v) }   // remembered too: centering saved its own pan/tilt
-		NSApp.terminate(nil)
 	}
 }
 

@@ -13,7 +13,6 @@ final class BrioModel: ObservableObject {
 	@Published private(set) var values: [String: Int] = [:]
 	@Published private(set) var limits: [String: Limits] = [:]
 	@Published private(set) var presets: [String: [String: Int]] = [:]
-	var trace: [String] = []
 	@Published private(set) var isCentering = false
 	@Published private(set) var centeringMessage: String?
 	@Published var rememberSettings: Bool { didSet { defaults.set(rememberSettings, forKey: "remember") } }
@@ -163,14 +162,12 @@ final class BrioModel: ObservableObject {
 			try? await Task.sleep(nanoseconds: 600_000_000)
 			guard let moved = await FaceFinder.faceCenter() else { centeringMessage = "Lost the face while measuring \(id)."; return }
 			let slope = (coordinate(moved) - coordinate(face)) / Double(probe - start)   // picture shift per unit of pan/tilt
-			trace.append("\(id): start \(start) probe \(probe) face \(face) moved \(moved) slope \(slope)")
 			guard abs(slope) * Double(probeStep) > 0.003 else { centeringMessage = "\(id.capitalized) didn't move the picture (zoom in more?)."; return }
 			face = moved
 			for _ in 0..<3 {
 				let error = 0.5 - coordinate(face)
 				if abs(error) < 0.02 { break }
 				let next = snap(value(id) + Int((error / slope).rounded()))
-				trace.append("\(id): error \(error) current \(value(id)) next \(next)")
 				if next == value(id) { break }
 				guard set(id, next) else { break }
 				try? await Task.sleep(nanoseconds: 600_000_000)
