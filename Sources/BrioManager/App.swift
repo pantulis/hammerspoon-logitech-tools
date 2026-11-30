@@ -129,22 +129,23 @@ struct ContentView: View {
 	/// Zoom, pan and tilt sit under the picture, so you can see the framing change while you adjust it.
 	private var framing: some View {
 		Form {
-			Section("Framing") {
+			Section {
 				ForEach(model.supported.filter { $0.group == "Framing" }) { ControlRow(control: $0) }
-				LabeledContent {
+			} header: {
+				HStack(spacing: 8) {
+					Text("Framing")
+					Spacer()
+					if model.isCentering { ProgressView().controlSize(.small) }
+					if let message = model.centeringMessage { Text(message).font(.callout).foregroundStyle(.secondary).textCase(nil) }
 					Button { Task { await model.centerOnFace() } } label: { Label("Center on My Face", systemImage: "face.dashed") }
+						.textCase(nil)
 						.disabled(model.isCentering || !showPreview)
 						.help(showPreview ? "Pan and tilt so your face is in the middle of the picture" : "Turn the live picture on first")
-				} label: {
-					HStack(spacing: 6) {
-						if model.isCentering { ProgressView().controlSize(.small) }
-						if let message = model.centeringMessage { Text(message).font(.callout).foregroundStyle(.secondary) }
-					}
 				}
 			}
 		}
 		.formStyle(.grouped)
-		.frame(height: 300)
+		.frame(height: 330)
 		.disabled(!model.connected)
 	}
 
