@@ -358,6 +358,19 @@ Since the app takes the camera's control interface exclusively, close it when yo
 - Run a helper by hand with `--debug` (for example `~/.config/hammerspoon2/bin/mxkd --debug`) to see the HID++ traffic. Stop the
   copy Hammerspoon started first.
 
+## Credits
+
+- **[Mouser](https://github.com/TomBadash/Mouser)** by Tom Badash (MIT): an open-source, fully local replacement for Logi Options+. Its
+  HID++ code (`core/hid_gesture.py`, `core/logi_device_catalog.py`) was the reference for talking to the MX Master over IOKit HID, for the
+  feature lookup, for diverting buttons with REPROG_V4 and for the haptic feature, and for the control IDs of the Gesture button and
+  Actions Ring. `mxd` is a Swift rewrite for Hammerspoon 2, not a copy of its code.
+- The USB Video Class specification, for Brio Manager's camera controls, and Apple's Vision and AVFoundation frameworks for face
+  centering and the preview.
+
+## License
+
+[MIT](LICENSE), the same license as Mouser.
+
 ## Notes for contributors
 
 - `Sources/mxd/Link.swift` and `Sources/mxkd/Link.swift` are identical, and the two `Hidpp.swift` files differ only by a
